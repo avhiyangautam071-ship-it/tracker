@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Daily Tracker</title>
+<style>
+  :root{
+    --bg:#0b0b0f;
+    --card:#15151c;
+    --card-border:#26262f;
+    --text:#f2f2f4;
+    --muted:#8b8b96;
+    --accent:#e0a840;
+    --accent-dark:#b8842f;
+    --good:#4caf7d;
+    --bad:#d9614f;
+    --input-bg:#1c1c24;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:40px;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:16px;}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;
+  }
+  header h1{font-size:17px;margin:0;font-weight:600;}
+  .filebar{
+    display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;
+  }
+  .filebar button, .filebar label{
+    flex:1;min-width:100px;text-align:center;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    color:var(--text);
+    padding:9px 10px;border-radius:10px;
+    font-size:13px;cursor:pointer;
+  }
+  .filebar .primary{
+    background:var(--accent);color:#1a1204;border:none;font-weight:600;
+  }
+  .status{
+    font-size:11px;color:var(--muted);text-align:center;margin-bottom:14px;
+    min-height:14px;
+  }
+  .daynav{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:12px;padding:10px 12px;margin-bottom:16px;
+  }
+  .daynav button{
+    background:var(--input-bg);border:1px solid var(--card-border);
+    color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;
+  }
+  .daynav .datepick{
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .daynav input[type=date]{
+    background:transparent;border:none;color:var(--text);font-size:14px;
+    font-weight:600;text-align:center;
+  }
+  .tabbar{
+    display:flex;background:var(--card);border:1px solid var(--card-border);
+    border-radius:10px;overflow:hidden;margin-bottom:16px;
+  }
+  .tabbar button{
+    flex:1;padding:10px 0;background:transparent;border:none;color:var(--muted);
+    font-size:13px;font-weight:600;
+  }
+  .tabbar button.active{background:var(--accent);color:#1a1204;}
+  .card{
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:14px;padding:14px;margin-bottom:14px;
+  }
+  .card h2{font-size:13px;margin:0 0 4px;color:var(--accent);letter-spacing:.3px;text-transform:uppercase;}
+  .card .hint{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.4;}
+  .row{display:flex;gap:8px;margin-bottom:8px;}
+  input[type=text], input[type=number], input[type=time], select, textarea{
+    background:var(--input-bg);border:1px solid var(--card-border);
+    color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;
+    width:100%;
+  }
+  textarea{resize:vertical;min-height:54px;font-family:inherit;}
+  .amt{width:90px;flex:none;}
+  .btn{
+    width:100%;background:var(--accent);color:#1a1204;border:none;
+    padding:10px;border-radius:9px;font-weight:700;font-size:13.5px;cursor:pointer;
+  }
+  .btn.secondary{background:var(--input-bg);color:var(--text);border:1px solid var(--card-border);font-weight:600;}
+  .list{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+  .item{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--input-bg);border:1px solid var(--card-border);
+    padding:8px 10px;border-radius:8px;font-size:13.5px;
+  }
+  .item .meta{color:var(--muted);font-size:11.5px;}
+  .item .del{color:var(--bad);background:none;border:none;font-size:16px;padding:0 4px;cursor:pointer;}
+  .item.income{border-left:3px solid var(--good);}
+  .item.expense{border-left:3px solid var(--bad);}
+  .net{
+    text-align:center;padding:16px 0 6px;
+  }
+  .net .num{font-size:34px;font-weight:700;}
+  .net.pos .num{color:var(--good);}
+  .net.neg .num{color:var(--bad);}
+  .net .sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .placechips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .chip{
+    background:var(--input-bg);border:1px solid var(--card-border);
+    padding:5px 10px;border-radius:999px;font-size:12.5px;display:flex;align-items:center;gap:6px;
+  }
+  .chip button{background:none;border:none;color:var(--bad);font-size:13px;cursor:pointer;padding:0;}
+  .summary-row{
+    display:flex;justify-content:space-between;padding:8px 0;
+    border-bottom:1px solid var(--card-border);font-size:13.5px;
+  }
+  .summary-row:last-child{border-bottom:none;}
+  .summary-row .label{color:var(--muted);}
+  .histday{
+    background:var(--input-bg);border:1px solid var(--card-border);
+    border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;
+  }
+  .histday .top{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;}
+  .histday .bottom{font-size:11.5px;color:var(--muted);margin-top:3px;}
+  .empty{color:var(--muted);font-size:12.5px;text-align:center;padding:14px 0;}
+  select option{background:var(--input-bg);color:var(--text);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>📒 Daily Tracker</h1>
+    <div id="liveClock" style="font-size:12px;color:var(--muted);"></div>
+  </header>
+
+  <div class="filebar">
+    <label class="primary">
+      Load my file
+      <input type="file" id="loadInput" accept="application/json" style="display:none;">
+    </label>
+    <button class="primary" id="saveBtn">Save my file</button>
+  </div>
+  <div class="status" id="statusMsg">This page doesn't save on its own. Tap <b>Load my file</b> when you open it, and <b>Save my file</b> before you close it.</div>
+
+  <div class="daynav">
+    <button id="prevDay">← prev</button>
+    <div class="datepick">
+      <input type="date" id="dayPicker">
+      <button id="todayBtn" style="font-size:11px;padding:3px 8px;">today</button>
+    </div>
+    <button id="nextDay">next →</button>
+  </div>
+
+  <div class="tabbar">
+    <button class="active" data-tab="today">Today</button>
+    <button data-tab="history">History</button>
+    <button data-tab="summary">Summary</button>
+  </div>
+
+  <!-- TODAY TAB -->
+  <div id="tab-today">
+
+    <div class="card">
+      <h2>Highlight of the day</h2>
+      <input type="text" id="highlight" placeholder="One thing worth remembering">
+      <div class="row" style="margin-top:8px;">
+        <select id="mood" style="flex:1;">
+          <option value="">Mood — optional</option>
+          <option value="🔥">🔥 Locked in</option>
+          <option value="🙂">🙂 Good</option>
+          <option value="😐">😐 Neutral</option>
+          <option value="😩">😩 Rough</option>
+          <option value="😤">😤 Frustrated</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sleep</h2>
+      <p class="hint">Bed time and wake time for the night ending this morning.</p>
+      <div class="row">
+        <div style="flex:1;">
+          <label class="hint" style="display:block;margin-bottom:3px;">Bed</label>
+          <input type="time" id="sleepBed">
+        </div>
+        <div style="flex:1;">
+          <label class="hint" style="display:block;margin-bottom:3px;">Wake</label>
+          <input type="time" id="sleepWake">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Income</h2>
+      <p class="hint">Log money the day it actually lands — pay that arrives this week for last week's hours goes under today's date.</p>
+      <div class="row">
+        <input type="number" class="amt" id="incAmt" placeholder="$">
+        <input type="text" id="incSrc" placeholder="Source (e.g. warehouse pay)">
+      </div>
+      <button class="btn" id="addIncome">Add income</button>
+      <div class="list" id="incomeList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Expenses</h2>
+      <div class="row">
+        <input type="number" class="amt" id="expAmt" placeholder="$">
+        <select id="expType">
+          <option value="Bank">Bank</option>
+          <option value="Credit">Credit</option>
+          <option value="Cash">Cash</option>
+          <option value="Debit">Debit</option>
+        </select>
+      </div>
+      <div class="row">
+        <select id="expCat" style="flex:1;">
+          <option value="Food">Food</option>
+          <option value="Transit">Transit</option>
+          <option value="Rent">Rent</option>
+          <option value="Bills">Bills</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Social">Social</option>
+          <option value="Trip">Trip</option>
+          <option value="Career">Career (courses/licenses)</option>
+          <option value="Other">Other</option>
+        </select>
+        <input type="text" id="expWhat" placeholder="What was it" style="flex:1.4;">
+      </div>
+      <button class="btn" id="addExpense">Add expense</button>
+      <div class="list" id="expenseList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Places visited</h2>
+      <div class="row">
+        <input type="text" id="placeInput" list="onqcPlaces" placeholder="Search a city, province or country" style="flex:1;">
+        <button class="btn" style="width:70px;" id="addPlace">Add</button>
+      </div>
+      <datalist id="onqcPlaces"></datalist>
+      <div class="placechips" id="placeChips"></div>
+    </div>
+
+    <div class="card">
+      <h2>Quick add</h2>
+      <p class="hint">One tap for the stuff you buy every other day.</p>
+      <div class="placechips" id="quickAdd"></div>
+    </div>
+
+    <div class="card">
+      <h2>Notes</h2>
+      <textarea id="notes" placeholder="Anything about today worth remembering"></textarea>
+    </div>
+
+    <div class="net" id="netBox">
+      <div class="num" id="netNum">$0.00</div>
+      <div class="sub">net for the day — income minus expenses</div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" style="display:none;">
+    <div class="card">
+      <h2>All logged days</h2>
+      <input type="text" id="historySearch" placeholder="Search notes, highlights, expenses..." style="margin-bottom:10px;">
+      <div id="historyList"><div class="empty">No days logged yet.</div></div>
+    </div>
+  </div>
+
+  <!-- SUMMARY TAB -->
+  <div id="tab-summary" style="display:none;">
+    <div class="card">
+      <h2>Last 7 days</h2>
+      <canvas id="trendChart" height="140" style="width:100%;display:block;"></canvas>
+    </div>
+    <div class="card">
+      <h2>This month</h2>
+      <div id="monthSummary"></div>
+    </div>
+    <div class="card">
+      <h2>All time</h2>
+      <div id="allSummary"></div>
+    </div>
+    <div class="card">
+      <h2>Streak</h2>
+      <div id="streakSummary"></div>
+    </div>
+    <div class="card">
+      <h2>Expense breakdown (this month)</h2>
+      <div id="catSummary"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let data = { days: {} }; // days[YYYY-MM-DD] = {highlight, sleep:{bed,wake}, income:[], expenses:[], places:[], notes}
+let dirty = false;
+function markDirty(){ dirty = true; updateStatusDirty(); }
+function updateStatusDirty(){
+  const el = document.getElementById('statusMsg');
+  if(dirty){ el.textContent = 'Unsaved changes — tap Save my file before you close this.'; el.style.color = '#e0a840'; }
+}
+window.addEventListener('beforeunload', (e)=>{
+  if(dirty){ e.preventDefault(); e.returnValue = ''; }
+});
+let currentDate = todayStr();
+
+// Local ON + QC place list for the "search a city" field (no live map API available inside this file,
+// so this is a built-in list of ~180 real Ontario + Quebec cities/towns instead of a live Google lookup)
+const ONQC_PLACES = [
+// Ontario — GTA
+"Toronto, ON","Scarborough, ON","North York, ON","Etobicoke, ON","East York, ON","York, ON",
+"Mississauga, ON","Brampton, ON","Markham, ON","Vaughan, ON","Richmond Hill, ON","Thornhill, ON",
+"Oakville, ON","Burlington, ON","Milton, ON","Halton Hills, ON","Georgetown, ON","Newmarket, ON",
+"Aurora, ON","King City, ON","Whitchurch-Stouffville, ON","East Gwillimbury, ON","Bradford, ON",
+"Oshawa, ON","Whitby, ON","Ajax, ON","Pickering, ON","Clarington, ON","Bowmanville, ON","Uxbridge, ON",
+// Ontario — Golden Horseshoe / Niagara
+"Hamilton, ON","St. Catharines, ON","Niagara Falls, ON","Niagara-on-the-Lake, ON","Welland, ON",
+"Fort Erie, ON","Grimsby, ON","Lincoln, ON","Thorold, ON","Port Colborne, ON","Pelham, ON",
+// Ontario — Southwest
+"Kitchener, ON","Waterloo, ON","Cambridge, ON","Guelph, ON","London, ON","Windsor, ON","Sarnia, ON",
+"Chatham-Kent, ON","Stratford, ON","Woodstock, ON","Brantford, ON","Simcoe, ON","St. Thomas, ON",
+"Leamington, ON","Tillsonburg, ON","Ingersoll, ON","Norfolk County, ON",
+// Ontario — Cottage country / Simcoe
+"Barrie, ON","Orillia, ON","Collingwood, ON","The Blue Mountains, ON","Owen Sound, ON","Tobermory, ON",
+"Wasaga Beach, ON","Midland, ON","Penetanguishene, ON","Gravenhurst, ON","Bracebridge, ON","Huntsville, ON",
+"Muskoka Lakes, ON","Parry Sound, ON","Bala, ON","Port Carling, ON","Innisfil, ON","Alliston, ON",
+// Ontario — Central East / Kawarthas
+"Peterborough, ON","Kawartha Lakes, ON","Lindsay, ON","Cobourg, ON","Port Hope, ON","Bowmanville, ON",
+"Belleville, ON","Trenton, ON","Quinte West, ON","Prince Edward County, ON","Picton, ON","Napanee, ON",
+"Kingston, ON","Gananoque, ON","Brockville, ON","Prescott, ON",
+// Ontario — East / Ottawa
+"Ottawa, ON","Kanata, ON","Nepean, ON","Orleans, ON","Barrhaven, ON","Stittsville, ON","Cornwall, ON",
+"Pembroke, ON","Renfrew, ON","Arnprior, ON","Perth, ON","Smiths Falls, ON","Carleton Place, ON",
+// Ontario — North
+"North Bay, ON","Sudbury, ON","Sault Ste. Marie, ON","Timmins, ON","Thunder Bay, ON","Kenora, ON",
+"Elliot Lake, ON","Espanola, ON","Kapuskasing, ON","Cochrane, ON","Dryden, ON","Fort Frances, ON",
+// Quebec
+"Montreal, QC","Laval, QC","Longueuil, QC","Quebec City, QC","Gatineau, QC","Sherbrooke, QC",
+"Trois-Rivieres, QC","Saguenay, QC","Levis, QC","Terrebonne, QC","Brossard, QC","Repentigny, QC",
+"Drummondville, QC","Saint-Jerome, QC","Granby, QC","Blainville, QC","Saint-Hyacinthe, QC","Shawinigan, QC",
+"Rimouski, QC","Val-d'Or, QC","Rouyn-Noranda, QC","Gaspe, QC","Baie-Comeau, QC","Sept-Iles, QC","Magog, QC",
+"Mont-Tremblant, QC","Bromont, QC","Sutton, QC","Chambly, QC","Vaudreuil-Dorion, QC","Beloeil, QC",
+"Salaberry-de-Valleyfield, QC","Victoriaville, QC","Alma, QC","Chateauguay, QC","Sorel-Tracy, QC",
+"Boucherville, QC","Saint-Eustache, QC","Mascouche, QC","Joliette, QC","Rivière-du-Loup, QC",
+"Thetford Mines, QC","Cowansville, QC","Coaticook, QC","Baie-Saint-Paul, QC","Tadoussac, QC",
+"Percé, QC","Mont-Sainte-Anne, QC","Estrie, QC","Charlevoix, QC"
+];
+// Generic categories that pair with any city — since no static list can cover every hotel,
+// park, restaurant or business, type the name freely and it will save fine either way.
+const ONQC_TYPES = ["Hotel","Motel","Airbnb","Park","Conservation Area","Beach","Trail","Campground",
+"Restaurant","Cafe","Mall","Museum","Ski Resort","Waterfall","Lookout","Marina"];
+ONQC_TYPES.forEach(t=> ONQC_PLACES.push(t));
+const placeList = document.getElementById('onqcPlaces');
+ONQC_PLACES.forEach(p=>{
+  const opt = document.createElement('option');
+  opt.value = p;
+  placeList.appendChild(opt);
+});
+
+// Quick add expense presets — edit these to match what you actually buy on repeat
+const QUICK_EXPENSES = [
+  {label:'🚌 TTC $6.60', amt:6.60, cat:'Transit', type:'Credit', what:'TTC'},
+  {label:'☕ Tims $2.68', amt:2.68, cat:'Food', type:'Bank', what:'Tims'},
+  {label:'🛒 Food Basics $10', amt:10, cat:'Food', type:'Bank', what:'Food basic'},
+];
+const quickWrap = document.getElementById('quickAdd');
+QUICK_EXPENSES.forEach(q=>{
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.style.cursor = 'pointer';
+  chip.textContent = q.label;
+  chip.onclick = ()=>{
+    getDay(currentDate).expenses.push({id:uid(), amt:q.amt, type:q.type, cat:q.cat, what:q.what});
+    renderDay();
+  };
+  quickWrap.appendChild(chip);
+});
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+// Pure integer date math (Y/M/D), zero reliance on Date()+toISOString() round-tripping
+// through the browser's timezone — that round-trip is what was silently breaking
+// prev/next day navigation depending on where the page thinks it's running.
+function addDaysToDateStr(dateStr, delta){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  const ny = dt.getUTCFullYear();
+  const nm = String(dt.getUTCMonth()+1).padStart(2,'0');
+  const nd = String(dt.getUTCDate()).padStart(2,'0');
+  return `${ny}-${nm}-${nd}`;
+}
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function fmt(n){ return '$' + (Math.round(n*100)/100).toFixed(2); }
+
+function getDay(dateStr){
+  if(!data.days[dateStr]){
+    data.days[dateStr] = { highlight:'', mood:'', sleep:{bed:'',wake:''}, income:[], expenses:[], places:[], notes:'' };
+  }
+  return data.days[dateStr];
+}
+
+function renderDay(){
+  document.getElementById('dayPicker').value = currentDate;
+  const day = getDay(currentDate);
+
+  document.getElementById('highlight').value = day.highlight || '';
+  document.getElementById('mood').value = day.mood || '';
+  document.getElementById('sleepBed').value = day.sleep?.bed || '';
+  document.getElementById('sleepWake').value = day.sleep?.wake || '';
+  document.getElementById('notes').value = day.notes || '';
+
+  const incList = document.getElementById('incomeList');
+  incList.innerHTML = '';
+  let incTotal = 0;
+  day.income.forEach(it=>{
+    incTotal += Number(it.amt);
+    const el = document.createElement('div');
+    el.className = 'item income';
+    el.innerHTML = `<div><div>${fmt(it.amt)} — ${escapeHtml(it.src||'income')}</div></div>
+      <button class="del" data-id="${it.id}" data-kind="income">✕</button>`;
+    incList.appendChild(el);
+  });
+
+  const expList = document.getElementById('expenseList');
+  expList.innerHTML = '';
+  let expTotal = 0;
+  day.expenses.forEach(it=>{
+    expTotal += Number(it.amt);
+    const el = document.createElement('div');
+    el.className = 'item expense';
+    el.innerHTML = `<div><div>${fmt(it.amt)} — ${escapeHtml(it.what||'expense')}</div>
+      <div class="meta">${escapeHtml(it.cat)} · ${escapeHtml(it.type)}</div></div>
+      <button class="del" data-id="${it.id}" data-kind="expense">✕</button>`;
+    expList.appendChild(el);
+  });
+
+  const chips = document.getElementById('placeChips');
+  chips.innerHTML = '';
+  (day.places||[]).forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'chip';
+    el.innerHTML = `${escapeHtml(p.name)} <button data-id="${p.id}">✕</button>`;
+    chips.appendChild(el);
+  });
+
+  const net = incTotal - expTotal;
+  const netBox = document.getElementById('netBox');
+  netBox.className = 'net ' + (net >= 0 ? 'pos' : 'neg');
+  document.getElementById('netNum').textContent = (net<0?'-':'') + fmt(Math.abs(net));
+
+  attachDelHandlers();
+}
+
+function escapeHtml(s){
+  if(!s) return '';
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function attachDelHandlers(){
+  document.querySelectorAll('.del').forEach(btn=>{
+    btn.onclick = ()=>{
+      const day = getDay(currentDate);
+      const id = btn.dataset.id, kind = btn.dataset.kind;
+      if(kind==='income') day.income = day.income.filter(x=>x.id!==id);
+      if(kind==='expense') day.expenses = day.expenses.filter(x=>x.id!==id);
+      renderDay();
+    };
+  });
+  document.querySelectorAll('#placeChips button').forEach(btn=>{
+    btn.onclick = ()=>{
+      const day = getDay(currentDate);
+      day.places = day.places.filter(x=>x.id!==btn.dataset.id);
+      renderDay();
+    };
+  });
+}
+
+// field auto-save on change
+document.getElementById('highlight').addEventListener('input', e=>{ getDay(currentDate).highlight = e.target.value; });
+document.getElementById('mood').addEventListener('change', e=>{ getDay(currentDate).mood = e.target.value; markDirty(); });
+document.getElementById('notes').addEventListener('input', e=>{ getDay(currentDate).notes = e.target.value; });
+document.getElementById('sleepBed').addEventListener('input', e=>{ getDay(currentDate).sleep.bed = e.target.value; });
+document.getElementById('sleepWake').addEventListener('input', e=>{ getDay(currentDate).sleep.wake = e.target.value; });
+
+document.getElementById('addIncome').onclick = ()=>{
+  const amt = parseFloat(document.getElementById('incAmt').value);
+  const src = document.getElementById('incSrc').value.trim();
+  if(!amt || amt<=0) return;
+  getDay(currentDate).income.push({id:uid(), amt, src});
+  document.getElementById('incAmt').value='';
+  document.getElementById('incSrc').value='';
+  renderDay();
+};
+
+document.getElementById('addExpense').onclick = ()=>{
+  const amt = parseFloat(document.getElementById('expAmt').value);
+  const type = document.getElementById('expType').value;
+  const cat = document.getElementById('expCat').value;
+  const what = document.getElementById('expWhat').value.trim();
+  if(!amt || amt<=0) return;
+  getDay(currentDate).expenses.push({id:uid(), amt, type, cat, what});
+  document.getElementById('expAmt').value='';
+  document.getElementById('expWhat').value='';
+  renderDay();
+};
+
+document.getElementById('addPlace').onclick = ()=>{
+  const name = document.getElementById('placeInput').value.trim();
+  if(!name) return;
+  getDay(currentDate).places.push({id:uid(), name});
+  document.getElementById('placeInput').value='';
+  renderDay();
+};
+
+document.getElementById('dayPicker').addEventListener('change', e=>{
+  if(e.target.value){ currentDate = e.target.value; renderDay(); }
+});
+document.getElementById('prevDay').onclick = ()=>{
+  currentDate = addDaysToDateStr(currentDate, -1);
+  renderDay();
+};
+document.getElementById('nextDay').onclick = ()=>{
+  currentDate = addDaysToDateStr(currentDate, 1);
+  renderDay();
+};
+document.getElementById('todayBtn').onclick = ()=>{
+  currentDate = todayStr();
+  renderDay();
+};
+
+// Tabs
+document.querySelectorAll('.tabbar button').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['today','history','summary'].forEach(t=>{
+      document.getElementById('tab-'+t).style.display = (t===btn.dataset.tab)?'block':'none';
+    });
+    if(btn.dataset.tab==='history') renderHistory();
+    if(btn.dataset.tab==='summary') renderSummary();
+  };
+});
+
+function dayTotals(day){
+  const inc = day.income.reduce((s,x)=>s+Number(x.amt),0);
+  const exp = day.expenses.reduce((s,x)=>s+Number(x.amt),0);
+  return {inc, exp, net: inc-exp};
+}
+
+function renderHistory(){
+  const list = document.getElementById('historyList');
+  const query = (document.getElementById('historySearch').value || '').toLowerCase().trim();
+  const keys = Object.keys(data.days).sort((a,b)=> b.localeCompare(a));
+  if(keys.length===0){ list.innerHTML = '<div class="empty">No days logged yet.</div>'; return; }
+  list.innerHTML = '';
+  keys.forEach(k=>{
+    const day = data.days[k];
+    const t = dayTotals(day);
+    if(t.inc===0 && t.exp===0 && !day.highlight && !day.notes && day.places.length===0) return;
+
+    if(query){
+      const haystack = [
+        day.highlight, day.notes,
+        ...day.expenses.map(x=>x.what+' '+x.cat),
+        ...day.income.map(x=>x.src),
+        ...(day.places||[]).map(p=>p.name)
+      ].join(' ').toLowerCase();
+      if(!haystack.includes(query)) return;
+    }
+
+    const el = document.createElement('div');
+    el.className = 'histday';
+    const moodTag = day.mood ? day.mood+' ' : '';
+    el.innerHTML = `<div class="top"><span>${moodTag}${k}</span><span style="color:${t.net>=0?'#4caf7d':'#d9614f'}">${t.net<0?'-':''}${fmt(Math.abs(t.net))}</span></div>
+      <div class="bottom">${day.highlight ? escapeHtml(day.highlight) : (t.inc||t.exp ? `in ${fmt(t.inc)} · out ${fmt(t.exp)}` : 'no entries')}</div>`;
+    el.onclick = ()=>{
+      currentDate = k;
+      renderDay();
+      document.querySelector('.tabbar button[data-tab="today"]').click();
+    };
+    list.appendChild(el);
+  });
+  if(list.innerHTML==='') list.innerHTML = '<div class="empty">No matches.</div>';
+}
+document.getElementById('historySearch').addEventListener('input', renderHistory);
+
+function renderSummary(){
+  const keys = Object.keys(data.days);
+  const now = new Date();
+  const curMonth = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+
+  let mInc=0,mExp=0,aInc=0,aExp=0;
+  const cats = {};
+  keys.forEach(k=>{
+    const day = data.days[k];
+    const t = dayTotals(day);
+    aInc+=t.inc; aExp+=t.exp;
+    if(k.startsWith(curMonth)){
+      mInc+=t.inc; mExp+=t.exp;
+      day.expenses.forEach(e=>{ cats[e.cat] = (cats[e.cat]||0) + Number(e.amt); });
+    }
+  });
+
+  document.getElementById('monthSummary').innerHTML = `
+    <div class="summary-row"><span class="label">Income</span><span>${fmt(mInc)}</span></div>
+    <div class="summary-row"><span class="label">Expenses</span><span>${fmt(mExp)}</span></div>
+    <div class="summary-row"><span class="label">Net</span><span style="color:${mInc-mExp>=0?'#4caf7d':'#d9614f'}">${(mInc-mExp<0?'-':'')}${fmt(Math.abs(mInc-mExp))}</span></div>`;
+
+  document.getElementById('allSummary').innerHTML = `
+    <div class="summary-row"><span class="label">Income</span><span>${fmt(aInc)}</span></div>
+    <div class="summary-row"><span class="label">Expenses</span><span>${fmt(aExp)}</span></div>
+    <div class="summary-row"><span class="label">Net</span><span style="color:${aInc-aExp>=0?'#4caf7d':'#d9614f'}">${(aInc-aExp<0?'-':'')}${fmt(Math.abs(aInc-aExp))}</span></div>`;
+
+  const catEntries = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('catSummary').innerHTML = catEntries.length ? catEntries.map(([c,v])=>
+    `<div class="summary-row"><span class="label">${escapeHtml(c)}</span><span>${fmt(v)}</span></div>`).join('') :
+    '<div class="empty">No expenses logged this month.</div>';
+
+  // Streak: consecutive days (ending today) with at least one entry
+  let streak = 0;
+  let sk = todayStr();
+  while(true){
+    const day = data.days[sk];
+    const hasEntry = day && (day.income.length || day.expenses.length || day.highlight || day.notes);
+    if(hasEntry){ streak++; sk = addDaysToDateStr(sk, -1); } else break;
+  }
+  document.getElementById('streakSummary').innerHTML = `
+    <div class="summary-row"><span class="label">Days logged in a row</span><span>${streak}</span></div>
+    <div class="summary-row"><span class="label">Total days logged</span><span>${keys.length}</span></div>`;
+
+  drawTrendChart();
+}
+
+function drawTrendChart(){
+  const canvas = document.getElementById('trendChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = 140;
+  canvas.width = w*dpr; canvas.height = h*dpr;
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+
+  const WEEKDAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const days = [];
+  let dk = addDaysToDateStr(todayStr(), -6);
+  for(let i=0;i<7;i++){
+    const day = data.days[dk] || {income:[],expenses:[]};
+    const [yy,mm,ddN] = dk.split('-').map(Number);
+    const wd = new Date(Date.UTC(yy, mm-1, ddN)).getUTCDay();
+    days.push({label: WEEKDAY[wd], net: dayTotals(day).net});
+    dk = addDaysToDateStr(dk, 1);
+  }
+  const maxAbs = Math.max(1, ...days.map(d=>Math.abs(d.net)));
+  const barW = w/7 * 0.5;
+  const midY = h/2;
+  days.forEach((d,i)=>{
+    const x = (w/7)*i + (w/7 - barW)/2;
+    const barH = (Math.abs(d.net)/maxAbs) * (h/2 - 20);
+    ctx.fillStyle = d.net>=0 ? '#4caf7d' : '#d9614f';
+    if(d.net>=0){ ctx.fillRect(x, midY-barH, barW, barH); }
+    else { ctx.fillRect(x, midY, barW, barH); }
+    ctx.fillStyle = '#8b8b96';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(d.label, x+barW/2, h-4);
+  });
+  ctx.strokeStyle = '#26262f';
+  ctx.beginPath(); ctx.moveTo(0,midY); ctx.lineTo(w,midY); ctx.stroke();
+}
+
+// Save / Load
+document.getElementById('saveBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'daily-tracker-data.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  dirty = false;
+  document.getElementById('statusMsg').style.color = 'var(--muted)';
+  document.getElementById('statusMsg').textContent = 'Saved. File downloaded as daily-tracker-data.json — keep it, you\'ll load it next time.';
+};
+
+document.getElementById('loadInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      const loaded = JSON.parse(ev.target.result);
+      if(loaded && loaded.days){
+        data = loaded;
+        dirty = false;
+        renderDay();
+        document.getElementById('statusMsg').style.color = 'var(--muted)';
+        document.getElementById('statusMsg').textContent = 'Loaded ' + Object.keys(data.days).length + ' day(s) from your file.';
+      } else {
+        document.getElementById('statusMsg').textContent = 'That file didn\'t look right — nothing loaded.';
+      }
+    }catch(err){
+      document.getElementById('statusMsg').textContent = 'Could not read that file.';
+    }
+  };
+  reader.readAsText(file);
+});
+
+// Mark data as unsaved on any real edit
+['highlight','notes','sleepBed','sleepWake','incAmt','incSrc','expAmt','expWhat','placeInput']
+  .forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', markDirty);
+  });
+['addIncome','addExpense','addPlace'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('click', markDirty);
+});
+
+// Live clock, Toronto-local, updates every second
+function tickClock(){
+  const el = document.getElementById('liveClock');
+  if(!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleTimeString('en-CA', {hour:'2-digit', minute:'2-digit'});
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+renderDay();
+</script>
+</body>
+</html>
