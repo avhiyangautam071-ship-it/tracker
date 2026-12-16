@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>Elsewhere — Travel Photo Archive</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">E</span><span>ELSEWHERE<small>YOUR TRAVEL ARCHIVE</small></span></a>
+    <div class="top-actions"><span class="privacy"><i></i> PRIVATE BY DESIGN</span><button id="exportBtn" class="button ghost">Export archive</button></div>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">A LIFE IN PLACES</p>
+      <h1>Everywhere<br><em>you’ve been.</em></h1>
+      <p class="intro-copy">A personal atlas of your photographs, sorted A–Z by the places that made them.</p>
+      <div class="intro-actions"><label class="button primary" for="photoInput">＋ Add photographs</label><input id="photoInput" type="file" accept="image/*" multiple hidden><span class="hint">Choose photos from your device. Nothing is uploaded.</span></div>
+    </section>
+    <section class="stats" aria-label="Archive statistics">
+      <div><strong id="photoCount">0</strong><span>PHOTOGRAPHS</span></div><div><strong id="placeCount">0</strong><span>PLACES</span></div><div><strong id="yearCount">—</strong><span>YEARS COVERED</span></div>
+    </section>
+    <section class="toolbar">
+      <div><p class="eyebrow">THE COLLECTION</p><h2>Places, in order.</h2></div>
+      <div class="tools"><input id="searchInput" type="search" placeholder="Find a place…" aria-label="Search places"><select id="sortSelect" aria-label="Sort places"><option value="az">A–Z</option><option value="za">Z–A</option><option value="recent">Most recent</option><option value="oldest">Oldest first</option></select></div>
+    </section>
+    <div id="notice" class="notice" role="status">Your archive lives in this browser on this device. Add photos to begin.</div>
+    <section id="places" class="places"></section>
+    <section id="emptyState" class="empty"><div class="empty-icon">↗</div><h3>Your map starts here.</h3><p>Add photos with location data, or give a place name to any photo yourself. Your collection will build into an A–Z travel archive.</p><label class="button primary" for="photoInput">Choose photographs</label></section>
+    <section id="detail" class="detail" hidden><div class="detail-head"><button id="backBtn" class="button ghost">← All places</button><div><p class="eyebrow">PLACE COLLECTION</p><h2 id="detailTitle"></h2><p id="detailMeta" class="muted"></p></div></div><div id="photoGrid" class="photo-grid"></div></section>
+    <footer><span>ELSEWHERE / A PRIVATE PHOTO ATLAS</span><span>YOUR PHOTOS STAY YOURS.</span></footer>
+  </main>
+  <dialog id="editDialog"><form method="dialog" id="editForm"><p class="eyebrow">PHOTO DETAILS</p><h3>Give this moment a place.</h3><label for="placeField">City, town or place</label><input id="placeField" maxlength="100" placeholder="e.g. Montreal" required><label for="countryField">Country (optional)</label><input id="countryField" maxlength="80" placeholder="e.g. Canada"><div class="dialog-actions"><button class="button ghost" value="cancel">Cancel</button><button id="savePlace" class="button primary" value="save">Save place</button></div></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
